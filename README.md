@@ -52,7 +52,7 @@ Bulgular projede `.claude/kusur/` altında tutulur ve depoya eklenmez.
 - Skill Türkçedir.
 - Mobil dalı (Android, iOS, Flutter, React Native) henüz gerçek bir uygulamada sınanmadı.
 - Büyük projede birden çok alt ajan açar; kullanım kotası harcar.
-- Skill öğrendikçe kurulu kopyanız değişir. Güncellerken üzerine kopyalamak kendi derslerinizi siler; önce `references` klasörünü yedekleyin.
+- Skill her taramadan sonra öğrendiklerini kurulu klasöründeki `references` dosyalarına yazar. Yeni sürümü üzerine kopyalarsanız o notlar yeni sürümün dosyalarıyla değişir. Güncellemeden önce `~/.claude/skills/kusur-ara/references` klasörünün bir kopyasını alın, sonra kendi eklediğiniz satırları geri taşıyın.
 
 ## Lisans
 
