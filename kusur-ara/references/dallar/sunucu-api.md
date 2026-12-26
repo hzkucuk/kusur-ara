@@ -10,6 +10,8 @@ Yetki
 Haber
 - Posta gitmese de "gönderildi" yazılıyor mu? Başarısız gönderimi kim görüyor, yeniden gönderme var mı?
 - Geçerli alıcı yokken sayaç artıyor mu?
+Dayanıklılık
+- İstek işleyicide yakalanmayan hata bütün süreci düşürüyor mu? Bozuk gövde, bozuk adres, yarıda kesilen gövdeyle dene.
 İki adımlı sorgu
 - Birinci istek kesin "iptal/yok" der, ikinci istek düşerse kalıcı karar veriliyor mu? Ulaşılamadı ≠ yok.
 Uzun bekleme

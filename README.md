@@ -1,6 +1,17 @@
 # kusur-ara
 
-Bir uygulamada derlemenin ve testlerin görmediği **sessiz kusurları** arayan skill: hata vermeden yanlış davranan, bayat bilgi gösteren, yarıda kalan, bir daha denenmeyen işler.
+Bir uygulamayı baştan aşağı denetleyip **tek, öncelikli kusur listesi** çıkaran skill.
+
+Neye bakar:
+- **Sessiz kusurlar:** hata vermeden yanlış davranan, bayat bilgi gösteren, yarıda kalan, bir daha denenmeyen işler
+- Son değişikliğin kod incelemesi
+- Güvenlik ve paketlerdeki bilinen açıklar
+- Kod kalitesi ve testler
+- Hız ve bellek
+- Ekran ve erişilebilirlik
+- Yayın, yedek ve işletme düzeni
+
+Raporun sonunda neye bakıldığını ve neye bakılamadığını gösteren bir tablo bulunur.
 
 Akış: **tanı → dallan → tara → çürüt → listele → öğren**
 
@@ -31,14 +42,15 @@ Skill dosyaları talimattır ve sizin yetkinizle çalışır; kurmadan önce oku
 
 ## Kullanım
 
-Proje klasöründe `/kusur-ara` yazın ya da "kusur ara" deyin. Kapsamı daraltabilirsiniz: "ödeme ekranında kusur ara".
+Proje klasöründe `/kusur-ara` yazın ya da "kusur ara" deyin. Kapsamı daraltabilirsiniz: "ödeme ekranında kusur ara". Yalnız sessiz kusurlara bakan kısa tarama: `/kusur-ara hızlı`.
 
 Bulgular projede `.claude/kusur/` altında tutulur ve depoya eklenmez.
 
 ## Bilinen sınırlar
 
+- Bütün kusurları bulduğunu garanti etmez; temiz çıkan rapor kusursuzluk kanıtı değildir.
 - Skill Türkçedir.
-- Mobil dalı henüz gerçek bir taramayla sınanmadı.
+- Mobil dalı (Android, iOS, Flutter, React Native) henüz gerçek bir uygulamada sınanmadı.
 - Büyük projede birden çok alt ajan açar; kullanım kotası harcar.
 - Skill öğrendikçe kurulu kopyanız değişir. Güncellerken üzerine kopyalamak kendi derslerinizi siler; önce `references` klasörünü yedekleyin.
 

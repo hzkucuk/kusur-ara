@@ -17,5 +17,7 @@ Biçim: ders · dayanak (tarih, sonuç). Proje adı ve kod yazılmaz.
 - "Sessiz" iddiasını yazmadan önce posta, geçmiş ve olay yollarının üçünü de oku; çoğu iddianın önemi burada düştü. · 2026-12
 - Boş liste güvenli yerde de kullanılır; silme kararına ulaşmıyorsa önem düşüktür. · 2026-12
 
+- Paket uyarısı var diye ürünü açık sayma: uyarılan işleve ulaşılıyor mu, küçük betikle dene. · 2026-12, bir uyarı böyle çürütüldü
+
 ## Süreç
 - Çürütücü bir turda 24 bulgunun hiçbirini düşürmedi, yalnız önemlerini indirdi: çürütme görevine "gerçekleşmez" ve "önemsiz" seçeneklerini açıkça yaz, yükseklerin en az ikisini ölç. · 2026-12
