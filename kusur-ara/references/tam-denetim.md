@@ -1,5 +1,5 @@
 # Denetim alanları
-Varsayılan tarama bu alanların hepsine bakar; bulgular tek listede birleşir. Yine salt okunurdur ve her şeyi bulduğu iddia edilmez.
+Varsayılan tarama bu alanların hepsine bakar; bulgular tek listede birleşir. Tarama salt okunurdur (düzeltme sonra, SKILL.md bölüm 8) ve her şeyi bulduğu iddia edilmez.
 
 ## Başlamadan
 Kullanıcıya tek cümleyle söyle: hangi alanlar taranacak, kaç alt ajan açılacak. Ayrıca onay bekleme.

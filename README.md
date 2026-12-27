@@ -1,6 +1,6 @@
 # kusur-ara
 
-Bir uygulamayı baştan aşağı denetleyip **tek, öncelikli kusur listesi** çıkaran skill.
+Bir uygulamayı baştan aşağı denetleyip **tek, öncelikli kusur listesi** çıkaran, bulduklarını düzelten ve her turdan öğrenen skill.
 
 Neye bakar:
 - **Sessiz kusurlar:** hata vermeden yanlış davranan, bayat bilgi gösteren, yarıda kalan, bir daha denenmeyen işler
@@ -13,15 +13,17 @@ Neye bakar:
 
 Raporun sonunda neye bakıldığını ve neye bakılamadığını gösteren bir tablo bulunur.
 
-Akış: **tanı → dallan → tara → çürüt → listele → öğren**
+Akış: **tanı → dallan → tara → çürüt → listele → geriye doğru araştır → düzelt → tutmayanı yeniden dene → öğren**
 
 - **Projeyi tanır.** İlk çalışmada projenin profilini çıkarır, sonraki taramalarda yalnız değişen yerlere bakar.
 - **Dallara ayrılır.** Masaüstü/servis, web arayüzü, sunucu/API, veri, mobil, kurulum/betik. Projeye uyan dalı açar, uyan yoksa yenisini yazar.
 - **Kurulu skill'lerden yararlanır.** Güvenlik, hız, erişilebilirlik gibi alanlarda onların kontrol maddelerini kullanır.
 - **Her bulguyu çürütmeye çalışır.** Bulan ajan doğrulayamaz; başka bir ajan kodu baştan okur.
+- **Düzeltir.** Önce kusuru gösteren testi yazar, düştüğünü görür, sonra düzeltir. Tutmayan düzeltmeyi geri alıp başka yoldan dener; üç yol da tutmazsa "düzeltilemedi" diye yazar ve sonraki turda ilk ona döner.
+- **Kısa turlarla çalışır.** Düşün, dene, bak, yeniden düşün. Raporda çalıştırılarak görülen ile yalnız kodu okunan ayrılır.
 - **Öğrenir.** Her turun dersini kendi dosyalarına yazar, bir sonraki projede kullanır.
 
-Tarama kodu değiştirmez. Çıktı, önem sırasına konmuş bir listedir; neyin düzeltileceğini siz seçersiniz.
+Tarama sırasında kod değişmez. Sonra kusurlar onay beklenmeden çalışma ağacında düzeltilir; yalnız liste istiyorsanız "yalnız listele" deyin. Bilinçli davranışı ya da var olan veriyi değiştiren, yeni bağımlılık isteyen ve büyük işler önce sorulur. Commit, gönderme, kurma ve yayın da ayrıca sorulur.
 
 ## Kurulum
 

@@ -18,3 +18,5 @@ Zaman
 İzleme
 - Denetleyici, denetleyemediğini "temiz" mi gösteriyor? Bir türün kaydı başka türün kaçırıldığını gizliyor mu?
 - Vazgeçilen iş kullanıcıya haber veriyor mu?
+- Güncelleme ve çıkış, süren uzun işi (kayıt, taşıma, dış aygıt) bekliyor mu; "Durdur" düğmesi gerçekten durduruyor mu?
+- Dış aygıt (kamera, disk, yazıcı): yokken, meşgulken, izin geri alınınca, iş sırasında çekilince ne söyleniyor, geri gelince kendiliğinden sürüyor mu?

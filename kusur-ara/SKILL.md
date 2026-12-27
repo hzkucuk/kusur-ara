@@ -1,13 +1,20 @@
 ---
 name: kusur-ara
-description: Bir uygulamayı baştan aşağı denetler ve tek öncelikli kusur listesi çıkarır - sessiz kusurlar (hata vermeden yanlış davranan, bayat bilgi gösteren, yarıda kalan işler), kod inceleme, güvenlik, paket açıkları, kod kalitesi ve test, hız, ekran/erişilebilirlik, yayın. Projeyi tanır, ona göre dallara ayrılır, kurulu ilgili skill'leri kullanır, her bulguyu çürütmeye çalışır ve her turdan öğrenir. "kusur ara", "kusur bul", "hata taraması yap", "tam denetim", "her şeye bak", "uygulamaya bir vur bakalım", "yayından önce kontrol et", "/kusur-ara" denince ve yeni sürüm yayınlanmadan önce kullan. Yalnız bir değişiklik kümesinin incelenmesi istenirse code-review daha uygundur.
+description: Bir uygulamayı baştan aşağı denetler ve tek öncelikli kusur listesi çıkarır - sessiz kusurlar (hata vermeden yanlış davranan, bayat bilgi gösteren, yarıda kalan işler), kod inceleme, güvenlik, paket açıkları, kod kalitesi ve test, hız, ekran/erişilebilirlik, yayın. Projeyi tanır, ona göre dallara ayrılır, kurulu ilgili skill'leri kullanır, her bulguyu çürütmeye çalışır, ayakta kalanları düzeltir, tutmayanı yeniden dener ve her turdan öğrenir. "kusur ara", "kusur bul", "hata taraması yap", "tam denetim", "her şeye bak", "uygulamaya bir vur bakalım", "yayından önce kontrol et", "/kusur-ara" denince ve yeni sürüm yayınlanmadan önce kullan. Yalnız bir değişiklik kümesinin incelenmesi istenirse code-review daha uygundur.
 ---
 
 # Kusur arama
 
-Çıktı bir listedir; taranan kod değişmez. Projede yazılan tek yer proje belleğidir (`.claude/kusur/` ve onu depodan dışlayan satır). Düzeltme ancak kullanıcı seçince yapılır (bölüm 7).
+Kusuru arar, listeler, düzeltir, tutmayan düzeltmeyi yeniden dener ve öğrenir (kullanıcı kararı, 2026-12-27). Tarama ve çürütme sürerken asıl çalışma ağacı değişmez; o ana dek orada yazılan tek yer proje belleğidir (`.claude/kusur/` ve onu depodan dışlayan satır). Kullanıcı "yalnız listele" derse bölüm 6'da durulur.
 
-Akış: **tanı → dallan → tara → çürüt → listele → öğren.**
+Akış: **tanı → dallan → tara → çürüt → listele → geriye doğru araştır → düzelt → tutmayanı yeniden dene → öğren.**
+
+**Düşün → dene → bak → yeniden düşün** (kullanıcı kararı, 2026-12-27). Taşı düşünce değil, hareket yuvarlar: kusursuz plan beklenmez, ilk küçük itişten öğrenilir. Bütün iş kısa turlarla yürür:
+- Bir şüpheyi okuyarak uzatma; en ucuz denemeyi hemen yap (küçük test, geçici kopyada çalıştırma). Aynı yeri ikinci kez okuyorsan deneme zamanı gelmiştir.
+- Hepsinin bitmesini bekleme: doğrulanan ilk bulgu, tarama sürerken ayrı çalışma kopyasında düzeltilmeye başlanır.
+- Denemeden önce ne beklediğini bir cümleyle bil; sonuç başka çıktıysa düzeltmeyi değil önce düşünceyi değiştir.
+- Öğrenileni tur sonuna saklama; sonraki maddede hemen kullan.
+- Raporda her madde "çalıştırılarak görüldü" ya da "yalnız kod okundu" diye ayrılır. Yalnız okunan madde bitmiş sayılmaz.
 
 **Varsayılan her şeyi kapsar:** sessiz kusurlar, son değişikliğin kod incelemesi, güvenlik, paket açıkları, kod kalitesi ve test, hız, ekran, yayın. Taramadan önce `references/tam-denetim.md` dosyasını oku; alanlar ve rapor biçimi oradadır. Kapsam verilirse (`/kusur-ara ödeme`) o kapsamda yine bütün alanlara bakılır. `tam` yazılırsa kapsam sayılmaz; varsayılan zaten tamdır.
 
@@ -16,7 +23,7 @@ Akış: **tanı → dallan → tara → çürüt → listele → öğren.**
 ## 1. Projeyi tanı
 Proje belleği `<proje>/.claude/kusur/` klasöründedir:
 - `profil.md`: projenin türü, alanları, bilinçli kararların yeri, seçilen dallar ve skill'ler, bu projeye özgü kalıplar, taranan/taranmayan yerler
-- `liste.md`: bulgular ve durumları (açık / düzeltildi / vazgeçildi / çürütüldü)
+- `liste.md`: bulgular ve durumları (açık / düzeltildi / düzeltilemedi / vazgeçildi / çürütüldü)
 
 Varsa önce ikisini oku; tanımayı baştan yapma, yalnız son taramadan beri değişen yerleri güncelle (`git diff --stat <son taranan commit>`; commit edilmemişleri de gösterir). Eski adla `.claude/kusur-listesi*.md` varsa onları da oku.
 
@@ -38,7 +45,7 @@ Projeye uyan dalları `references/dallar/` altından oku (yalnız uyanları):
 
 Dal kısmen uyuyorsa eksik maddeyi var olan dala ekle. Hiç uyan yoksa projeden yeni bir dal yaz (`references/dallar/<ad>.md`, aynı biçim) ve tabloya ekle. Kullanıcı kapsamı daralttıysa yalnız o kapsamın dallarını aç; profilde ötekileri "taranmadı" diye yaz.
 
-Sonra bu oturumda **kurulu skill listesine** bak ve işe yarayanı seç. Örnek eşleşmeler: güvenlik sınırı → security-and-hardening · hız/bellek → performance-optimization · ekran erişilebilirliği → accessibility-engineering · gerçek tarayıcı denemesi → browser-testing-with-devtools · mağaza kuralları → app-store-compliance · kök sebep → debugging-and-error-recovery. Alan başına en çok 1 tane; onu o alanın ajanı okur. Küçük projede ya da alt ajansız çalışırken skill açma, `tam-denetim.md` maddeleri yeter. Açılanlardan yalnız **kontrol maddelerini** al ve ilgili alanın görevine kat. O skill'lerin düzeltme, commit, yayın gibi adımları burada uygulanmaz, çünkü bu iş salt okunur.
+Sonra bu oturumda **kurulu skill listesine** bak ve işe yarayanı seç. Örnek eşleşmeler: güvenlik sınırı → security-and-hardening · hız/bellek → performance-optimization · ekran erişilebilirliği → accessibility-engineering · gerçek tarayıcı denemesi → browser-testing-with-devtools · mağaza kuralları → app-store-compliance · Mikro ERP → mikro-v17 · kök sebep → debugging-and-error-recovery. Alan başına en çok 1 tane; onu o alanın ajanı okur. Küçük projede ya da alt ajansız çalışırken skill açma, `tam-denetim.md` maddeleri yeter. Açılanlardan yalnız **kontrol maddelerini** al ve ilgili alanın görevine kat. O skill'lerin düzeltme, commit, yayın gibi adımları burada uygulanmaz; düzeltme bölüm 8'e göre yapılır.
 
 Kurulu olmayan bir skill gerçekten boşluk dolduracaksa kullanıcıya adını ve sebebini söyle. Kendiliğinden kurma: dışarıdan gelen talimat dosyası, kullanıcının makinesinde onun yetkisiyle çalışır; önce okunur, sonra kullanıcı onaylar.
 
@@ -76,20 +83,41 @@ Tetikleme adımı yazılamayan şey bulgu değildir. Ajan başına en çok 8; sa
 - Hepsi ayakta kaldıysa bu bir uyarıdır: çürütücü yeterince zorlamamış olabilir; en az iki yüksek önemliyi kendin dene.
 
 ## 6. Listele
-Kullanıcının dilinde, kod terimi olmadan: önem sırasıyla numaralı; ne olur, ne zaman olur, düzeltmesi küçük mü büyük mü. Belirsizleri ayrı yaz, çürütülenlerin sayısını ver. Sonra iyileştirmeler ve kapsam tablosu gelir (`tam-denetim.md`, Rapor). En sonda hangilerinin düzeltileceğini sor.
+Kullanıcının dilinde, kod terimi olmadan: önem sırasıyla numaralı; ne olur, ne zaman olur, **çözümü ne** ve düzeltmesi küçük mü büyük mü. Çözüm somut yazılır ("şurada şu değişir, sonuçta şöyle davranır"); birden çok yol varsa önerilen önce, öbürü tek cümleyle. Önce `references/cozumler.md`'de bu kalıp için denenmiş çözüm var mı bakılır. Belirsizleri ayrı yaz, çürütülenlerin sayısını ver. Sonra iyileştirmeler ve kapsam tablosu gelir (`tam-denetim.md`, Rapor). Liste kullanıcıya gösterilir ve onay beklemeden düzeltmeye geçilir; yalnız bölüm 8'deki "önce sorulur" maddeleri için soru sorulur.
 
-`liste.md`'ye dosya:satır ayrıntısıyla ve taranan commit'le yaz. Açık madde varken yayın yapılmaz (düşük önemliler dahil). Belirsiz madde önce ölçülür ya da kullanıcıya sorulur; kullanıcının bıraktığı madde "vazgeçildi" diye işaretlenir ve yayını durdurmaz.
+`liste.md`'ye dosya:satır ayrıntısıyla ve taranan commit'le yaz. Açık madde varken yayın yapılmaz (kullanıcı kuralı; düşük önemliler dahil). Belirsiz madde önce ölçülür ya da kullanıcıya sorulur; kullanıcının bıraktığı madde "vazgeçildi" diye işaretlenir ve yayını durdurmaz.
 
-## 7. Düzeltme (yalnız kullanıcı seçince)
-Dosyaları çakışmayan gruplara böl, ayrı çalışma kopyalarında yap; her düzeltmeye, düzeltme olmadan düşen bir test. Bitince ana oturum farkı inceler, testler koşar, `liste.md` güncellenir. Yayın ayrıca sorulur.
+## 7. Geriye doğru araştır (düzeltmeden önce)
+Ayakta kalan her bulguda, kod yazmadan önce şu beş soru cevaplanır; cevaplar `liste.md`'de maddenin altına kısaca yazılır:
+1. **Nereden geldi:** hangi değişiklikle, hangi amaçla girdi (`git blame`, `git log -S`, karar notları)? O amaç hâlâ geçerliyse düzeltme onu bozmamalı.
+2. **Başka nerede var:** aynı kalıbı bütün projede ara. Tek ekranda bulunan hata çoğu zaman kardeş ekranlarda da vardır; hepsi birlikte düzelir.
+3. **Neden yakalanmadı:** test yok mu, yoksa test yanlış davranışı mı doğru sayıyor? Yanlış bekleyen test önce düzeltilir.
+4. **Daha iyisi var mı:** yalnız belirtiyi kapatan düzeltme ile hatayı baştan imkânsız kılan çözümü (tek ortak işlev, tek doğru kaynak, veritabanı kısıtı, doğru varsayılan) yan yana koy. İkincisi büyümeden yapılabiliyorsa onu seç; büyük iş gerekiyorsa küçük düzeltmeyi yap, büyüğünü kullanıcıya tek cümleyle öner.
+5. **Düzeltme neyi bozabilir:** aynı koda dayanan öteki yolları say, denemelerini yaz.
+Yüksek ve orta önemlilerde atlanmaz; düşüklerde 2. soru yeter. Yeni özellik eklemeye dönüşmez: kapsam bulunan kusurun sınıfıdır.
 
-## 8. Öğren (her turun sonunda, atlama)
-Skill'i geliştiren adım budur. Kanıtı olan şeyi yaz: ayakta kalan bulgu, çürütülen bulgu, kullanıcının "bu kusur değil" ya da "bunu kaçırdın" demesi.
+## 8. Düzelt, tutmayanı yeniden dene
+Çürütmeden sağ çıkan her madde önem sırasıyla düzeltilir. Belirsiz madde önce ölçülür, ölçülmeden düzeltilmez.
+
+**Önce sorulur (öteki maddeler beklemez):** ürünün bilinçli davranışını değiştiren, var olan veriyi ya da kayıt biçimini dönüştüren, yeni bağımlılık isteyen, büyük iş olan madde. **Hiç yapılmaz:** canlı veriye ya da çalışan sisteme dokunmak, gizli dosya okumak, sormadan commit, gönderme, kurma, yayın.
+
+1. Çalışma ağacında başkasının yarım işi varsa ona dokunma; ayrı çalışma kopyasında yap. Dosyaları çakışmayan gruplara böl.
+2. Önce kusuru gösteren test yazılır ve **düştüğü görülür**; sonra düzeltme yapılır, test geçer. Test yazılamıyorsa gerekçesi ve yerine yapılan deneme yazılır.
+3. Bütün testler koşulur; ana oturum farkı baştan okur. Düzeltmenin kendisi de bölüm 3'ün kalıplarıyla taranır.
+4. **Tutmadıysa** (test düşüyor, başka test bozuldu, kusur başka yoldan sürüyor) aynı yamayı büyütme: değişikliği geri al, neyin yanlış varsayıldığını `liste.md`'ye bir satır yaz, bölüm 7'nin 1. ve 4. sorularını yeniden cevapla, başka yoldan dene. İkinci denemede kök sebep skill'i, üçüncüde temiz bağlamlı başka bir ajan kullanılır.
+5. Üç farklı yol da tutmadıysa madde "düzeltilemedi" olur: denenen yollar, neden tutmadıkları ve sıradaki en iyi fikir yazılır. Öteki maddeler bitince ve sonraki her turda **ilk iş** bunlara dönülür. Testi gevşetmek, hatayı yutmak ya da maddeyi sessizce düşürmek düzeltme sayılmaz.
+6. Son rapor: düzeltilen (hangi denemeyle görüldü), düzeltilemeyen (neden), sorulan. Commit ve yayın ayrıca sorulur.
+
+## 9. Öğren (her turun sonunda, atlama)
+Skill'i geliştiren adım budur. Kanıtı olan şeyi yaz: ayakta kalan bulgu, ilk denemede tutmayan düzeltme ve onu tutturan şey, çürütülen bulgu, kullanıcının "bu kusur değil" ya da "bunu kaçırdın" demesi.
 
 - **Yalnız bu projeyi ilgilendiren** → `profil.md` (kalıp, bilinçli karar, yanlış alarm, taranmayan yer).
 - **Başka projede de işe yarayacak** → ilgili dal dosyası ya da `references/dersler.md`. Proje adı, müşteri bilgisi, kod parçası, sır yazılmaz.
-- Var olan maddeyi güçlendirmek yeni madde eklemekten iyidir. Dal dosyası 40, `dersler.md` 60 satırı geçmesin; geçerse en az işe yarayanı birleştir ya da sil. Şişen skill yavaşlar ve dikkati dağıtır.
+- **Tutan çözüm** (düzeltildi, denemesi geçti) → `references/cozumler.md`: kalıp · kök sebep · kalıcı çözüm · onu yakalayan deneme. Sonradan geri dönen ya da yeni kusur doğuran çözüm de "tutmadı" diye yazılır.
+- **Skill'in kendi eksiği** → tur sonunda sor: hangi kusur geç bulundu, hangi adım boşa zaman aldı, hangi soru sorulsa daha erken çıkardı? Kanıtı varsa ilgili adım aynı turda iyileştirilir.
+- Var olan maddeyi güçlendirmek yeni madde eklemekten iyidir. Dal dosyası 40, `dersler.md` ve `cozumler.md` 60 satırı geçmesin; geçerse en az işe yarayanı birleştir ya da sil. Şişen skill yavaşlar ve dikkati dağıtır.
 - Değiştirmeden önce eski dosyayı `gecmis/<tarih>-<ad>` olarak kopyala, `gecmis/degisiklikler.md`'ye tek satır yaz (ne, neden).
-- Kendiliğinden değiştirilmeyenler: bu `SKILL.md` (bölüm 2'deki dal tablosu hariç), salt okunurluk, gizli dosya ve skill kurma kuralları. Burada değişiklik gerekiyorsa kullanıcıya öner.
+- Skill sürekli gelişir (kullanıcı kararı, 2026-12-27): bu `SKILL.md`'nin arama, çürütme, araştırma ve öğrenme adımları kanıta dayanarak güncellenebilir; yedeği alınır, kullanıcıya bir satırla söylenir.
+- Kendiliğinden değiştirilmeyenler: tarama sırasında salt okunurluk, bölüm 8'in "önce sorulur" ve "hiç yapılmaz" listeleri, gizli dosya, canlı veri, yayın ve skill kurma kuralları. Burada değişiklik gerekiyorsa kullanıcıya öner.
 
 Kullanıcıya bir iki satırla ne öğrenildiğini söyle.
